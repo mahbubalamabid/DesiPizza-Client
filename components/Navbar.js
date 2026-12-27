@@ -5,16 +5,20 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import {
-  HandHeart,
-  Menu,
+  ChefHat,
+  AlignRight,
   X,
-  LogIn,
+  KeyRound,
   LogOut,
-  CalendarPlus,
-  ClipboardList,
-  CheckSquare,
+  UserCheck,
+  LayoutGrid,
+  SlidersHorizontal,
+  Package,
+  FilePlus2,
+  Shield,
 } from "lucide-react";
 import { signOut, useSession } from "../lib/auth-client";
+import { getDashboardPathForRole } from "../lib/constants";
 import ThemeToggle from "./ThemeToggle";
 
 export default function Navbar() {
@@ -22,6 +26,8 @@ export default function Navbar() {
   const router = useRouter();
   const { data: session, isPending } = useSession();
   const user = session?.user;
+  const role = user?.role || "customer";
+  const dashboardPath = getDashboardPathForRole(role);
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
@@ -58,22 +64,36 @@ export default function Navbar() {
 
     const { error } = await signOut();
     if (error) {
-      toast.error(error.message || "Could not log out. Please try again.");
+      toast.error(error.message || "Could not sign out. Please try again.");
       return;
     }
 
-    toast.success("Logged out successfully");
+    toast.success("Signed out successfully");
     router.push("/");
     router.refresh();
   };
 
-  const userInitial = user?.name?.trim()?.charAt(0)?.toUpperCase() || "U";
+  const userInitial = user?.name?.trim()?.charAt(0)?.toUpperCase() || "P";
+
+  const roleQuickLink =
+    role === "admin"
+      ? { href: "/dashboard/admin", label: "Admin Panel", icon: Shield }
+      : role === "vendor"
+        ? { href: "/dashboard/vendor/add-item", label: "Add Menu Item", icon: FilePlus2 }
+        : { href: "/dashboard/customer/orders", label: "My Orders", icon: Package };
+
+  const navLinkClass = (href) =>
+    `rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+      pathname === href
+        ? "bg-red-50 font-semibold text-red-700 dark:bg-red-950/60 dark:text-red-300"
+        : "text-base-content/80 hover:bg-base-200 hover:text-base-content"
+    }`;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-base-300 bg-base-100/95 backdrop-blur dark:border-slate-800 dark:bg-[#090e17]/95">
+    <header className="sticky top-0 z-40 border-b border-base-300 bg-base-100/95 backdrop-blur dark:border-[#332925] dark:bg-[#110d0c]/95">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-emerald-600 focus:px-4 focus:py-2 focus:text-white"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-red-600 focus:px-4 focus:py-2 focus:text-white"
       >
         Skip to main content
       </a>
@@ -81,137 +101,160 @@ export default function Navbar() {
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
         <Link
           href="/"
-          className="flex items-center gap-2.5 text-xl font-bold tracking-tight text-base-content"
+          className="flex items-center gap-2.5 font-display text-xl font-bold tracking-tight text-base-content"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-600 text-white">
-            <HandHeart className="h-5 w-5" aria-hidden="true" />
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-red-600 to-orange-600 text-white shadow-sm">
+            <ChefHat className="h-5 w-5" aria-hidden="true" />
           </span>
-          <span>SocialServe</span>
+          <span>DesiPizza</span>
         </Link>
 
         <nav aria-label="Primary" className="flex items-center gap-3">
-          <ul className="hidden items-center gap-4 md:flex">
+          <ul className="hidden items-center gap-2 md:flex">
             <li>
               <Link
-                href="/upcoming-events"
-                aria-current={pathname === "/upcoming-events" ? "page" : undefined}
-                className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-                  pathname === "/upcoming-events"
-                    ? "bg-emerald-50 font-semibold text-emerald-700 underline decoration-2 underline-offset-4 dark:bg-emerald-900/50 dark:text-emerald-300"
-                    : "text-base-content/80 hover:bg-base-200 hover:text-base-content"
-                }`}
+                href="/"
+                aria-current={pathname === "/" ? "page" : undefined}
+                className={navLinkClass("/")}
               >
-                Upcoming Events
+                Home
+              </Link>
+            </li>
+            <li>
+              <Link
+                href="/menu"
+                aria-current={pathname === "/menu" ? "page" : undefined}
+                className={navLinkClass("/menu")}
+              >
+                Browse Menu
               </Link>
             </li>
 
-            <li>
+            {user && (
+              <li>
+                <Link
+                  href={roleQuickLink.href}
+                  aria-current={pathname === roleQuickLink.href ? "page" : undefined}
+                  className={navLinkClass(roleQuickLink.href)}
+                >
+                  {roleQuickLink.label}
+                </Link>
+              </li>
+            )}
+
+            <li className="px-1">
               <ThemeToggle />
             </li>
 
             {isPending ? (
               <li>
                 <div
-                  className="h-8 w-20 animate-pulse rounded-lg bg-base-300"
+                  className="h-9 w-24 animate-pulse rounded-lg bg-base-300"
                   aria-label="Checking login status"
                 />
               </li>
             ) : !user ? (
-              <li>
-                <Link
-                  href="/login"
-                  aria-current={pathname === "/login" ? "page" : undefined}
-                  className="btn btn-sm border-0 bg-emerald-600 text-white hover:bg-emerald-700"
-                >
-                  <LogIn className="h-4 w-4" aria-hidden="true" />
-                  <span>Login</span>
-                </Link>
-              </li>
-            ) : (
               <>
-                <li className="relative" ref={profileRef}>
-                  <div className="group relative flex items-center">
-                    <button
-                      type="button"
-                      onClick={() => setProfileMenuOpen((prev) => !prev)}
-                      aria-expanded={profileMenuOpen}
-                      aria-controls="profile-dropdown-menu"
-                      aria-label={`Open account menu for ${user.name}`}
-                      className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border-2 border-emerald-600 bg-emerald-100 text-sm font-bold text-emerald-800 dark:border-emerald-400 dark:bg-emerald-900 dark:text-emerald-200"
-                    >
-                      {showAvatarImage ? (
-                        <img
-                          src={user.image}
-                          alt={user.name}
-                          onError={() => setFailedImageSrc(user.image)}
-                          className="h-full w-full object-cover"
-                        />
-                      ) : (
-                        <span>{userInitial}</span>
-                      )}
-                    </button>
-
-                    <span
-                      role="tooltip"
-                      className="pointer-events-none absolute top-full left-1/2 z-50 mt-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-base-content px-2.5 py-1 text-xs font-medium text-base-100 opacity-0 shadow-md transition-opacity group-hover:opacity-100 group-focus-within:opacity-100"
-                    >
-                      {user.name}
-                    </span>
-                  </div>
-
-                  {profileMenuOpen && (
-                    <ul
-                      id="profile-dropdown-menu"
-                      className="absolute right-0 z-50 mt-2 w-52 rounded-xl border border-base-300 bg-base-100 p-2 shadow-lg dark:border-slate-700 dark:bg-[#111827]"
-                    >
-                      <li>
-                        <Link
-                          href="/create-event"
-                          onClick={() => setProfileMenuOpen(false)}
-                          aria-current={pathname === "/create-event" ? "page" : undefined}
-                          className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-base-200"
-                        >
-                          <CalendarPlus className="h-4 w-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
-                          <span>Create Event</span>
-                        </Link>
-                      </li>
-                      <li>
-                        <Link
-                          href="/manage-events"
-                          onClick={() => setProfileMenuOpen(false)}
-                          aria-current={pathname === "/manage-events" ? "page" : undefined}
-                          className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-base-200"
-                        >
-                          <ClipboardList className="h-4 w-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
-                          <span>Manage Events</span>
-                        </Link>
-                      </li>
-                      <li>
-                        <Link
-                          href="/joined-events"
-                          onClick={() => setProfileMenuOpen(false)}
-                          aria-current={pathname === "/joined-events" ? "page" : undefined}
-                          className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-base-200"
-                        >
-                          <CheckSquare className="h-4 w-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
-                          <span>Joined Events</span>
-                        </Link>
-                      </li>
-                    </ul>
-                  )}
-                </li>
-
                 <li>
-                  <button
-                    type="button"
-                    onClick={handleLogout}
-                    className="btn btn-sm btn-outline border-emerald-600 text-emerald-700 hover:bg-emerald-600 hover:text-white dark:border-emerald-400 dark:text-emerald-300 dark:hover:bg-emerald-600 dark:hover:text-white"
+                  <Link
+                    href="/login"
+                    aria-current={pathname === "/login" ? "page" : undefined}
+                    className="btn btn-sm btn-ghost text-base-content hover:bg-base-200"
                   >
-                    <LogOut className="h-4 w-4" aria-hidden="true" />
-                    <span>Logout</span>
-                  </button>
+                    <KeyRound className="h-4 w-4" aria-hidden="true" />
+                    <span>Sign In</span>
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/register"
+                    aria-current={pathname === "/register" ? "page" : undefined}
+                    className="btn btn-sm border-0 bg-gradient-to-r from-red-600 to-orange-600 text-white hover:from-red-700 hover:to-orange-700"
+                  >
+                    <UserCheck className="h-4 w-4" aria-hidden="true" />
+                    <span>Sign Up</span>
+                  </Link>
                 </li>
               </>
+            ) : (
+              <li className="relative" ref={profileRef}>
+                <button
+                  type="button"
+                  onClick={() => setProfileMenuOpen((prev) => !prev)}
+                  aria-expanded={profileMenuOpen}
+                  aria-controls="profile-dropdown-menu"
+                  aria-label={`Open account menu for ${user.name}`}
+                  className="flex items-center gap-2 rounded-full border border-base-300 bg-base-100 py-1 pr-3 pl-1 transition-colors hover:border-red-500 dark:border-[#332925] dark:bg-[#1c1614]"
+                >
+                  <span className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-red-100 text-xs font-bold text-red-700 dark:bg-red-950 dark:text-red-200">
+                    {showAvatarImage ? (
+                      <img
+                        src={user.image}
+                        alt={user.name}
+                        onError={() => setFailedImageSrc(user.image)}
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <span>{userInitial}</span>
+                    )}
+                  </span>
+                  <span className="max-w-[120px] truncate text-sm font-medium text-base-content">
+                    {user.name}
+                  </span>
+                </button>
+
+                {profileMenuOpen && (
+                  <div
+                    id="profile-dropdown-menu"
+                    className="absolute right-0 z-50 mt-2 w-60 rounded-2xl border border-base-300 bg-base-100 p-2 shadow-xl dark:border-[#332925] dark:bg-[#1c1614]"
+                  >
+                    <div className="mb-1 border-b border-base-300 px-3 py-2 dark:border-[#332925]">
+                      <p className="truncate text-sm font-semibold text-base-content">
+                        {user.name}
+                      </p>
+                      <p className="truncate text-xs text-base-content/65">
+                        {user.email}
+                      </p>
+                      <span className="mt-1.5 inline-block rounded-full bg-red-100 px-2.5 py-0.5 text-[11px] font-semibold capitalize text-red-700 dark:bg-red-950 dark:text-red-300">
+                        {role}
+                      </span>
+                    </div>
+
+                    <ul className="space-y-1">
+                      <li>
+                        <Link
+                          href={dashboardPath}
+                          onClick={() => setProfileMenuOpen(false)}
+                          className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium hover:bg-base-200"
+                        >
+                          <LayoutGrid className="h-4 w-4 text-red-600 dark:text-red-400" aria-hidden="true" />
+                          <span>Dashboard</span>
+                        </Link>
+                      </li>
+                      <li>
+                        <Link
+                          href={`${dashboardPath}/profile`}
+                          onClick={() => setProfileMenuOpen(false)}
+                          className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium hover:bg-base-200"
+                        >
+                          <SlidersHorizontal className="h-4 w-4 text-red-600 dark:text-red-400" aria-hidden="true" />
+                          <span>Profile Settings</span>
+                        </Link>
+                      </li>
+                      <li>
+                        <button
+                          type="button"
+                          onClick={handleLogout}
+                          className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-medium text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40"
+                        >
+                          <LogOut className="h-4 w-4" aria-hidden="true" />
+                          <span>Logout</span>
+                        </button>
+                      </li>
+                    </ul>
+                  </div>
+                )}
+              </li>
             )}
           </ul>
 
@@ -228,7 +271,7 @@ export default function Navbar() {
               {mobileMenuOpen ? (
                 <X className="h-5 w-5" aria-hidden="true" />
               ) : (
-                <Menu className="h-5 w-5" aria-hidden="true" />
+                <AlignRight className="h-5 w-5" aria-hidden="true" />
               )}
             </button>
           </div>
@@ -238,21 +281,29 @@ export default function Navbar() {
       {mobileMenuOpen && (
         <div
           id="mobile-nav-menu"
-          className="border-t border-base-300 bg-base-100 px-4 py-3 md:hidden dark:border-slate-800 dark:bg-[#090e17]"
+          className="border-t border-base-300 bg-base-100 px-4 py-3 md:hidden dark:border-[#332925] dark:bg-[#110d0c]"
         >
-          <ul className="flex flex-col gap-2">
+          <ul className="flex flex-col gap-1.5">
             <li>
               <Link
-                href="/upcoming-events"
+                href="/"
                 onClick={() => setMobileMenuOpen(false)}
-                aria-current={pathname === "/upcoming-events" ? "page" : undefined}
                 className={`block rounded-lg px-3 py-2 text-sm font-medium ${
-                  pathname === "/upcoming-events"
-                    ? "bg-emerald-50 font-semibold text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300"
-                    : "hover:bg-base-200"
+                  pathname === "/" ? "bg-red-50 font-semibold text-red-700 dark:bg-red-950/60 dark:text-red-300" : "hover:bg-base-200"
                 }`}
               >
-                Upcoming Events
+                Home
+              </Link>
+            </li>
+            <li>
+              <Link
+                href="/menu"
+                onClick={() => setMobileMenuOpen(false)}
+                className={`block rounded-lg px-3 py-2 text-sm font-medium ${
+                  pathname === "/menu" ? "bg-red-50 font-semibold text-red-700 dark:bg-red-950/60 dark:text-red-300" : "hover:bg-base-200"
+                }`}
+              >
+                Browse Menu
               </Link>
             </li>
 
@@ -261,20 +312,26 @@ export default function Navbar() {
                 <div className="h-9 w-full animate-pulse rounded-lg bg-base-300" />
               </li>
             ) : !user ? (
-              <li>
+              <li className="mt-2 flex flex-col gap-2">
                 <Link
                   href="/login"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="btn btn-sm mt-1 w-full border-0 bg-emerald-600 text-white hover:bg-emerald-700"
+                  className="btn btn-sm btn-outline w-full border-red-600 text-red-700 dark:border-red-400 dark:text-red-300"
                 >
-                  <LogIn className="h-4 w-4" aria-hidden="true" />
-                  <span>Login</span>
+                  Sign In
+                </Link>
+                <Link
+                  href="/register"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="btn btn-sm w-full border-0 bg-gradient-to-r from-red-600 to-orange-600 text-white"
+                >
+                  Sign Up
                 </Link>
               </li>
             ) : (
               <>
-                <li className="flex items-center gap-3 rounded-lg bg-base-200/70 px-3 py-2">
-                  <div className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full border border-emerald-600 bg-emerald-100 text-xs font-bold text-emerald-800 dark:border-emerald-400 dark:bg-emerald-900 dark:text-emerald-200">
+                <li className="my-1 flex items-center gap-3 rounded-xl bg-base-200/80 px-3 py-2">
+                  <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-red-100 text-xs font-bold text-red-700 dark:bg-red-950 dark:text-red-200">
                     {showAvatarImage ? (
                       <img
                         src={user.image}
@@ -286,40 +343,34 @@ export default function Navbar() {
                       <span>{userInitial}</span>
                     )}
                   </div>
-                  <span className="text-sm font-medium">{user.name}</span>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold">{user.name}</p>
+                    <p className="text-xs capitalize text-base-content/70">{role}</p>
+                  </div>
                 </li>
                 <li>
                   <Link
-                    href="/create-event"
+                    href={dashboardPath}
                     onClick={() => setMobileMenuOpen(false)}
-                    className="block rounded-lg px-3 py-2 text-sm hover:bg-base-200"
+                    className="block rounded-lg px-3 py-2 text-sm font-medium hover:bg-base-200"
                   >
-                    Create Event
+                    Dashboard
                   </Link>
                 </li>
                 <li>
                   <Link
-                    href="/manage-events"
+                    href={`${dashboardPath}/profile`}
                     onClick={() => setMobileMenuOpen(false)}
-                    className="block rounded-lg px-3 py-2 text-sm hover:bg-base-200"
+                    className="block rounded-lg px-3 py-2 text-sm font-medium hover:bg-base-200"
                   >
-                    Manage Events
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/joined-events"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="block rounded-lg px-3 py-2 text-sm hover:bg-base-200"
-                  >
-                    Joined Events
+                    Profile Settings
                   </Link>
                 </li>
                 <li>
                   <button
                     type="button"
                     onClick={handleLogout}
-                    className="btn btn-sm btn-outline mt-1 w-full border-emerald-600 text-emerald-700 dark:border-emerald-400 dark:text-emerald-300"
+                    className="btn btn-sm btn-outline mt-1 w-full border-red-600 text-red-700 dark:border-red-400 dark:text-red-300"
                   >
                     <LogOut className="h-4 w-4" aria-hidden="true" />
                     <span>Logout</span>

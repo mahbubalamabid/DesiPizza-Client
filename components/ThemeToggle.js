@@ -93,7 +93,7 @@ export default function ThemeToggle() {
       type="button"
       onClick={handleToggle}
       aria-label="Toggle light and dark theme"
-      className="btn btn-ghost btn-sm btn-circle border border-base-300 bg-base-100 text-base-content hover:border-emerald-600 dark:hover:border-emerald-400"
+      className="btn btn-ghost btn-sm btn-circle border border-base-300 bg-base-100 text-base-content hover:border-red-600 dark:hover:border-red-400"
     >
       <Moon className="h-4 w-4 dark:hidden" aria-hidden="true" />
       <Sun className="hidden h-4 w-4 text-amber-400 dark:inline" aria-hidden="true" />

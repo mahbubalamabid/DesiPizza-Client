@@ -1,7 +1,7 @@
 import RegisterForm from "../../components/RegisterForm";
 
 export const metadata = {
-  title: "Register",
+  title: "Sign Up",
 };
 
 export default function RegisterPage() {
